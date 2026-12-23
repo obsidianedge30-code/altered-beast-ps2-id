@@ -1,6 +1,8 @@
 # Altered Beast (PS2): Patch Bahasa Indonesia (beta)
 
 [![Python tests](https://github.com/obsidianedge30-code/altered-beast-ps2-id/actions/workflows/ci.yml/badge.svg)](https://github.com/obsidianedge30-code/altered-beast-ps2-id/actions/workflows/ci.yml)
+[![PR #2](https://img.shields.io/badge/PR%20%232-Lihat%20PR-blue?logo=github)](https://github.com/obsidianedge30-code/altered-beast-ps2-id/pull/2)
+[![GitHub Actions](https://img.shields.io/badge/GitHub-Actions-2088FF?logo=githubactions&logoColor=white)](https://github.com/obsidianedge30-code/altered-beast-ps2-id/actions)
 
 Terjemahan penggemar untuk **Altered Beast, PS2, versi Europe (SLES-53024)**.
 Proyek ini tidak resmi dan tidak terkait dengan SEGA.
