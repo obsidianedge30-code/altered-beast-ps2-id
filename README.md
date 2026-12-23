@@ -31,6 +31,55 @@ Proyek ini tidak resmi dan tidak terkait dengan SEGA.
 - Gambar memakai font DejaVu Sans Bold. Jika tidak ada, set variabel lingkungan `FONT` ke file .ttf.
 - **Jangan pernah commit ISO, file .BIN/.AFS, atau gambar hasil ekstrak dari game.**
 
+## Tool ekstraksi dan repack
+
+Tool lokal di folder `tools/` tidak menyertakan data game. Gunakan hanya pada dump yang Anda miliki sendiri.
+
+Ekstrak AFS standar:
+
+```bash
+python tools/ps2_extract.py path/ke/ARCHIVE.AFS work/extracted/archive
+```
+
+Ekstrak region BIN dengan offset dan ukuran yang sudah diverifikasi:
+
+```bash
+python tools/ps2_extract.py path/ke/PAT01.AFS work/extracted/pat01 \
+  --format bin \
+  --region LANG_ENG=83003392:44032 \
+  --region SUBTITLE_USA=83394560:10752
+```
+
+Repack AFS dengan mempertahankan layout asli:
+
+```bash
+python tools/ps2_repack.py afs \
+  path/ke/ARCHIVE.AFS \
+  work/extracted/archive \
+  path/ke/ARCHIVE_PATCHED.AFS
+```
+
+Patch region BIN dengan ukuran tetap:
+
+```bash
+python tools/ps2_repack.py bin \
+  path/ke/PAT01.AFS \
+  work/extracted/pat01 \
+  path/ke/PAT01_PATCHED.AFS \
+  --region LANG_ENG=83003392:44032 \
+  --region SUBTITLE_USA=83394560:10752
+```
+
+Mode AFS `in-place` direkomendasikan karena mempertahankan offset asli. Mode `rebuild` hanya cocok untuk AFS standar yang tidak bergantung pada metadata atau layout khusus game.
+
+Lihat [`docs/project-structure.md`](docs/project-structure.md) untuk pembagian direktori. File ISO, AFS, BIN, dan hasil ekstraksi diabaikan oleh Git melalui `.gitignore`.
+
+Jalankan test sintetis tanpa aset game asli:
+
+```bash
+python -m unittest discover -s tests -p 'test_*.py'
+```
+
 ## Hak cipta
 Altered Beast beserta seluruh asetnya milik SEGA. Repositori ini tidak menyertakan game.
 Lisensi MIT hanya berlaku untuk skrip. Terjemahan dibuat dengan bantuan AI.
