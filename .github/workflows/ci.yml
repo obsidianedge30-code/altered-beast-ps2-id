@@ -32,5 +32,8 @@ jobs:
       - name: Compile Python files
         run: python -m compileall -q tools tests
 
+      - name: Check for tracked game assets
+        run: python tools/check_repository_assets.py
+
       - name: Run synthetic tests
         run: python -m unittest discover -s tests -p 'test_*.py' -v

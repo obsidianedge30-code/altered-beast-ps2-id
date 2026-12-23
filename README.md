@@ -99,6 +99,12 @@ Jalankan test sintetis tanpa aset game asli:
 python -m unittest discover -s tests -p 'test_*.py'
 ```
 
+Pastikan aset game atau dump PS2 tidak ikut dilacak oleh Git:
+
+```bash
+python tools/check_repository_assets.py
+```
+
 ## Hak cipta
 Altered Beast beserta seluruh asetnya milik SEGA. Repositori ini tidak menyertakan game.
 Lisensi MIT hanya berlaku untuk skrip. Terjemahan dibuat dengan bantuan AI.
