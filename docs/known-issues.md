@@ -45,7 +45,8 @@ Pemasang mencari empat region dengan tanda dan SHA-256 yang sudah diketahui. Pem
 menolak operasi bila salah satu region tidak cocok. Pemasang belum memverifikasi serial
 disc atau SHA-256 seluruh ISO, sehingga hasil tetap memerlukan verifikasi manual untuk
 memastikan versi dan layout yang tepat. Perubahan skrip `.ps1` memerlukan pemeriksaan
-manual pada PowerShell/Windows karena belum memiliki suite otomatis lint di CI.
+manual pada PowerShell/Windows untuk hasil ISO nyata. Sintaks dan perilaku mismatch
+dasar diuji otomatis oleh Pester pada Windows CI.
 
 ## Checklist validasi emulator
 

@@ -34,6 +34,7 @@ Proyek ini tidak resmi dan tidak terkait dengan SEGA.
 - Bangun ulang patch: `pip install pillow numpy` lalu `python tools/build.py path/ke/PAT01.AFS`
 - Gambar memakai font DejaVu Sans Bold. Jika tidak ada, set variabel lingkungan `FONT` ke file .ttf.
 - **Jangan pernah commit ISO, file .BIN/.AFS, atau gambar hasil ekstrak dari game.**
+- Pemasang `.ps1` diuji sintaks dan perilaku aman pada Pester/Windows CI dengan ISO sintetis.
 
 ## Tool ekstraksi dan repack
 

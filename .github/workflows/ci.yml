@@ -37,3 +37,17 @@ jobs:
 
       - name: Run synthetic tests
         run: python -m unittest discover -s tests -p 'test_*.py' -v
+
+  powershell-test:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Pester
+        shell: pwsh
+        run: Install-Module Pester -Force -Scope CurrentUser -SkipPublisherCheck
+
+      - name: Run installer syntax and safety tests
+        shell: pwsh
+        run: Invoke-Pester -Path tests/powershell -Output Detailed -CI
