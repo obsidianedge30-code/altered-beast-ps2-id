@@ -93,6 +93,9 @@ python tools/verify_checksum.py \
 
 Lihat [`docs/project-structure.md`](docs/project-structure.md) untuk pembagian direktori. File ISO, AFS, BIN, dan hasil ekstraksi diabaikan oleh Git melalui `.gitignore`.
 
+Lihat [`docs/known-issues.md`](docs/known-issues.md) untuk bagian yang belum diterjemahkan,
+batasan format AFS/BIN, serta checklist pengujian emulator dan perangkat keras.
+
 Jalankan test sintetis tanpa aset game asli:
 
 ```bash
