@@ -80,3 +80,67 @@ class Ps2ToolsTests(unittest.TestCase):
                 "LANG=8:8",
             )
             self.assertEqual(patched.read_bytes()[8:16], b"NEW_DATA")
+
+    def test_rebuild_requires_explicit_confirmation(self) -> None:
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as directory:
+            tmp_path = Path(directory)
+            original = tmp_path / "original.AFS"
+            source = tmp_path / "extracted"
+            source.mkdir()
+            output = tmp_path / "rebuilt.AFS"
+            make_afs(original)
+            (source / "file_0000.bin").write_bytes(b"EFGH")
+            (source / "file_0001.bin").write_bytes(b"IJKL")
+
+            refused = subprocess.run(
+                [
+                    sys.executable,
+                    str(REPACK),
+                    "afs",
+                    str(original),
+                    str(source),
+                    str(output),
+                    "--mode",
+                    "rebuild",
+                ],
+                cwd=ROOT,
+                text=True,
+                capture_output=True,
+            )
+            self.assertEqual(refused.returncode, 1)
+            self.assertFalse(output.exists())
+
+            run(
+                str(REPACK),
+                "afs",
+                str(original),
+                str(source),
+                str(output),
+                "--mode",
+                "rebuild",
+                "--force-rebuild",
+            )
+            self.assertTrue(output.exists())
+
+    def test_afs_header_overlap_is_rejected(self) -> None:
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as directory:
+            tmp_path = Path(directory)
+            invalid = tmp_path / "invalid.AFS"
+            data = bytearray(40)
+            data[:4] = b"AFS\x00"
+            struct.pack_into("<I", data, 4, 2)
+            struct.pack_into("<II", data, 8, 8, 4)
+            struct.pack_into("<II", data, 16, 32, 4)
+            invalid.write_bytes(data)
+            result = subprocess.run(
+                [sys.executable, str(EXTRACT), str(invalid), str(tmp_path / "out")],
+                cwd=ROOT,
+                text=True,
+                capture_output=True,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("menimpa tabel header", result.stderr)

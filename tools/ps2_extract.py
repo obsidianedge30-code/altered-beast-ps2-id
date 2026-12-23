@@ -94,6 +94,8 @@ def parse_afs(path: Path) -> list[tuple[str, int, int]]:
     ranges: list[tuple[int, int, int]] = []
     for index, (offset, size) in enumerate(raw_entries):
         validate_range(offset, size, total_size, f"AFS entry {index}")
+        if size and offset < table_end:
+            raise ValueError(f"AFS entry {index} menimpa tabel header")
         if size == 0:
             name = f"file_{index:04d}.bin"
         else:

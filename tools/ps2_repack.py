@@ -7,7 +7,7 @@ AFS examples:
 
   # Rebuild a standard AFS with aligned payloads.
   python tools/ps2_repack.py afs original.AFS work/extracted/archive patched.AFS \
-      --mode rebuild --alignment 0x800
+      --mode rebuild --force-rebuild --alignment 0x800
 
 BIN examples:
   python tools/ps2_repack.py bin original.BIN work/extracted/pat01 patched.BIN \
@@ -30,6 +30,7 @@ import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+from typing import BinaryIO, Callable
 
 
 MAX_REASONABLE_FILES = 1_000_000
@@ -109,6 +110,8 @@ def read_afs_entries(path: Path) -> tuple[bytes, list[AfsEntry]]:
         for index in range(count):
             offset, size = struct.unpack_from("<II", table, 8 + index * 8)
             validate_range(offset, size, total, f"AFS entry {index}")
+            if size and offset < table_size:
+                raise ValueError(f"AFS entry {index} menimpa tabel header")
             entries.append(AfsEntry(index, offset, size))
     return table, entries
 
@@ -129,12 +132,16 @@ def check_afs_overlaps(entries: list[AfsEntry]) -> None:
             )
 
 
-def atomic_copy(path: Path, destination: Path) -> None:
+def atomic_patch(path: Path, destination: Path, patcher: Callable[[BinaryIO], None]) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(prefix=f".{destination.name}.", dir=destination.parent, delete=False) as temp:
         temp_path = Path(temp.name)
     try:
         shutil.copyfile(path, temp_path)
+        with temp_path.open("r+b") as stream:
+            patcher(stream)
+            stream.flush()
+            os.fsync(stream.fileno())
         os.replace(temp_path, destination)
     finally:
         temp_path.unlink(missing_ok=True)
@@ -153,9 +160,8 @@ def patch_afs_in_place(original: Path, source_dir: Path, output: Path) -> list[d
                 "gunakan mode rebuild atau pendekkan data"
             )
         source_data.append((entry, data))
-    atomic_copy(original, output)
     records: list[dict] = []
-    with output.open("r+b") as destination:
+    def apply(destination: BinaryIO) -> None:
         for entry, data in source_data:
             destination.seek(entry.offset)
             destination.write(data)
@@ -170,6 +176,7 @@ def patch_afs_in_place(original: Path, source_dir: Path, output: Path) -> list[d
                 "new_size": len(data),
                 "sha256": hashlib.sha256(data).hexdigest(),
             })
+    atomic_patch(original, output, apply)
     return records
 
 
@@ -211,6 +218,8 @@ def patch_afs_rebuild(original: Path, source_dir: Path, output: Path, alignment:
     with tempfile.NamedTemporaryFile(prefix=f".{output.name}.", dir=output.parent, delete=False) as temp:
         temp_path = Path(temp.name)
         temp.write(rebuilt)
+        temp.flush()
+        os.fsync(temp.fileno())
     try:
         os.replace(temp_path, output)
     finally:
@@ -249,9 +258,8 @@ def patch_bin(original: Path, source_dir: Path, output: Path, regions: list[Regi
                 "BIN hanya dapat dipatch dengan ukuran yang sama"
             )
         source_data.append((region, data))
-    atomic_copy(original, output)
     records: list[dict] = []
-    with output.open("r+b") as destination:
+    def apply(destination: BinaryIO) -> None:
         for region, data in source_data:
             destination.seek(region.offset)
             destination.write(data)
@@ -261,6 +269,7 @@ def patch_bin(original: Path, source_dir: Path, output: Path, regions: list[Regi
                 "size": len(data),
                 "sha256": hashlib.sha256(data).hexdigest(),
             })
+    atomic_patch(original, output, apply)
     return records
 
 
@@ -278,6 +287,11 @@ def build_parser() -> argparse.ArgumentParser:
     afs.add_argument("source_dir", type=Path, help="folder file_0000.bin, file_0001.bin, ...")
     afs.add_argument("output", type=Path)
     afs.add_argument("--mode", choices=("in-place", "rebuild"), default="in-place")
+    afs.add_argument(
+        "--force-rebuild",
+        action="store_true",
+        help="konfirmasi eksplisit bahwa metadata/layout AFS standar sudah diverifikasi",
+    )
     afs.add_argument("--alignment", type=parse_int, default=0x800)
 
     bin_parser = sub.add_parser("bin", help="patch region file BIN")
@@ -302,6 +316,11 @@ def main(argv: list[str] | None = None) -> int:
             if args.mode == "in-place":
                 records = patch_afs_in_place(args.original, args.source_dir, args.output)
             else:
+                if not args.force_rebuild:
+                    raise ValueError(
+                        "mode rebuild dapat menghapus metadata AFS; ulangi dengan --force-rebuild "
+                        "setelah format archive diverifikasi"
+                    )
                 records = patch_afs_rebuild(args.original, args.source_dir, args.output, args.alignment)
             kind = "afs"
         else:

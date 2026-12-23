@@ -70,7 +70,24 @@ python tools/ps2_repack.py bin \
   --region SUBTITLE_USA=83394560:10752
 ```
 
-Mode AFS `in-place` direkomendasikan karena mempertahankan offset asli. Mode `rebuild` hanya cocok untuk AFS standar yang tidak bergantung pada metadata atau layout khusus game.
+Mode AFS `in-place` direkomendasikan karena mempertahankan offset asli. Mode `rebuild` hanya cocok untuk AFS standar yang tidak bergantung pada metadata atau layout khusus game dan membutuhkan konfirmasi eksplisit:
+
+```bash
+python tools/ps2_repack.py afs \
+  path/ke/ARCHIVE.AFS \
+  work/extracted/archive \
+  path/ke/ARCHIVE_REBUILT.AFS \
+  --mode rebuild \
+  --force-rebuild
+```
+
+Validasi checksum file hasil repack menggunakan manifest:
+
+```bash
+python tools/verify_checksum.py \
+  path/ke/PAT01_PATCHED.AFS \
+  --manifest path/ke/PAT01_PATCHED.AFS.manifest.json
+```
 
 Lihat [`docs/project-structure.md`](docs/project-structure.md) untuk pembagian direktori. File ISO, AFS, BIN, dan hasil ekstraksi diabaikan oleh Git melalui `.gitignore`.
 
