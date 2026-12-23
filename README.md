@@ -1,5 +1,9 @@
 # Altered Beast (PS2): Patch Bahasa Indonesia (beta)
 
+[![Python tests](https://github.com/obsidianedge30-code/altered-beast-ps2-id/actions/workflows/ci.yml/badge.svg)](https://github.com/obsidianedge30-code/altered-beast-ps2-id/actions/workflows/ci.yml)
+[![PR #2](https://img.shields.io/badge/PR%20%232-Lihat%20PR-blue?logo=github)](https://github.com/obsidianedge30-code/altered-beast-ps2-id/pull/2)
+[![GitHub Actions](https://img.shields.io/badge/GitHub-Actions-2088FF?logo=githubactions&logoColor=white)](https://github.com/obsidianedge30-code/altered-beast-ps2-id/actions)
+
 Terjemahan penggemar untuk **Altered Beast, PS2, versi Europe (SLES-53024)**.
 Proyek ini tidak resmi dan tidak terkait dengan SEGA.
 
@@ -30,6 +34,7 @@ Proyek ini tidak resmi dan tidak terkait dengan SEGA.
 - Bangun ulang patch: `pip install pillow numpy` lalu `python tools/build.py path/ke/PAT01.AFS`
 - Gambar memakai font DejaVu Sans Bold. Jika tidak ada, set variabel lingkungan `FONT` ke file .ttf.
 - **Jangan pernah commit ISO, file .BIN/.AFS, atau gambar hasil ekstrak dari game.**
+- Pemasang `.ps1` diuji sintaks dan perilaku aman pada Pester/Windows CI dengan ISO sintetis.
 
 ## Tool ekstraksi dan repack
 
@@ -91,10 +96,19 @@ python tools/verify_checksum.py \
 
 Lihat [`docs/project-structure.md`](docs/project-structure.md) untuk pembagian direktori. File ISO, AFS, BIN, dan hasil ekstraksi diabaikan oleh Git melalui `.gitignore`.
 
+Lihat [`docs/known-issues.md`](docs/known-issues.md) untuk bagian yang belum diterjemahkan,
+batasan format AFS/BIN, serta checklist pengujian emulator dan perangkat keras.
+
 Jalankan test sintetis tanpa aset game asli:
 
 ```bash
 python -m unittest discover -s tests -p 'test_*.py'
+```
+
+Pastikan aset game atau dump PS2 tidak ikut dilacak oleh Git:
+
+```bash
+python tools/check_repository_assets.py
 ```
 
 ## Hak cipta

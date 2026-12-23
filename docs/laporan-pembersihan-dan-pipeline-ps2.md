@@ -85,6 +85,18 @@ git filter-repo \
   --path-glob '*.AFS' \
   --path-glob '*.bin' \
   --path-glob '*.BIN' \
+  --path-glob '*.img' \
+  --path-glob '*.gdi' \
+  --path-glob '*.cue' \
+  --path-glob '*.ccd' \
+  --path-glob '*.mds' \
+  --path-glob '*.mdf' \
+  --path-glob '*.dump' \
+  --path-glob '*.elf' \
+  --path-glob '*.xdelta' \
+  --path-glob '*.ips' \
+  --path-glob '*.bps' \
+  --path-glob '*.ppf' \
   --invert-paths
 ```
 
@@ -297,14 +309,15 @@ File ISO, AFS, BIN, texture hasil ekstraksi, dan audio hasil ekstraksi tetap ber
 ```bash
 python -m compileall tools
 python tools/ps2_extract.py --help
+python tools/check_repository_assets.py
 git status --short
 
-git ls-files | grep -Ei '\.(iso|afs|bin|img|gdi|cue)$' \
+git ls-files | grep -Ei '\.(iso|afs|bin|img|gdi|cue|ccd|mds|mdf|dump|elf|xdelta|ips|bps|ppf)$' \
   && echo 'PERIKSA: file game terdeteksi' \
   || echo 'Tidak ada file game yang dilacak'
 
 git log --all --name-only --pretty=format: \
-  | grep -Ei '\.(iso|afs|bin|img|gdi|cue)$' \
+  | grep -Ei '\.(iso|afs|bin|img|gdi|cue|ccd|mds|mdf|dump|elf|xdelta|ips|bps|ppf)$' \
   && echo 'PERIKSA: file game masih ada di history' \
   || echo 'History bersih dari ekstensi game yang dilarang'
 ```

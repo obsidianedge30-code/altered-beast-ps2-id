@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import importlib.util
 import struct
 import subprocess
 import sys
@@ -11,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EXTRACT = ROOT / "tools" / "ps2_extract.py"
 REPACK = ROOT / "tools" / "ps2_repack.py"
+ASSET_CHECK = ROOT / "tools" / "check_repository_assets.py"
 
 
 def run(*args: str) -> subprocess.CompletedProcess[str]:
@@ -35,6 +37,31 @@ def make_afs(path: Path) -> None:
 
 
 class Ps2ToolsTests(unittest.TestCase):
+    def test_repository_asset_check_passes_on_current_tree(self) -> None:
+        result = subprocess.run(
+            [sys.executable, str(ASSET_CHECK)],
+            cwd=ROOT,
+            text=True,
+            capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("no tracked game assets detected", result.stdout)
+
+    def test_repository_asset_check_finds_forbidden_extensions(self) -> None:
+        spec = importlib.util.spec_from_file_location("check_repository_assets", ASSET_CHECK)
+        if spec is None or spec.loader is None:
+            self.fail("cannot load asset-check module")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+
+        found = module.forbidden_assets(
+            ["README.md", "dump.ISO", "disc.AFS", "memory.BIN", "boot.elf", "raw.dump"]
+        )
+        self.assertEqual(
+            found,
+            ["dump.ISO", "disc.AFS", "memory.BIN", "boot.elf", "raw.dump"],
+        )
+
     def test_afs_extract_and_repack(self) -> None:
         with self.subTest(format="afs"):
             from tempfile import TemporaryDirectory
